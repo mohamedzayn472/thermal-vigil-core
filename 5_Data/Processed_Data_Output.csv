@@ -1,0 +1,7 @@
+timestamp,max_temp_C,temp_difference_C,swell_percent,current_mA,total_voltage_V,power_mW,fingerprint_deviation,soh_percent,alert_level,system_status
+2026-02-26T13:00:01,29.8,0.3,0.0,0.32,3.23,1.03,0.6,99.4,GREEN,Normal Operation
+2026-02-26T13:00:03,36.1,1.9,22.5,110.5,3.24,358.02,3.8,96.2,YELLOW,Minor Divergence
+2026-02-26T13:00:05,55.3,2.5,45.8,210.0,3.28,688.80,5.0,95.0,ORANGE,Thermal Warning
+2026-02-26T13:00:07,57.1,0.9,65.3,320.4,3.30,1057.32,1.8,98.2,RED,Critical Fault
+2026-02-26T13:00:09,52.0,6.2,38.0,180.0,3.27,588.60,12.4,87.6,ORANGE,High Temperature Divergence
+2026-02-26T13:00:11,48.5,3.4,18.0,95.0,3.25,308.75,6.8,93.2,YELLOW,Moderate Divergence
