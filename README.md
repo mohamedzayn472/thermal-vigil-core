@@ -50,7 +50,7 @@ Li-ion batteries in EVs degrade rapidly under unmonitored voltage, current, and 
 | **Sensors Used**         | INA219 ×2, NTC Thermistor 10k ×2, FSR ×1          |
 | **Interfaces Used**      | I2C sensors , ADC (NTC + FSR), GPIO               |
 | **Edge Processing**      | Steinhart-Hart temp calc, V/I/P aggregation       |
-| **Output / Dashboard**   | UART serial monitor                               |
+| **Output / Dashboard**   | UART serial monitor (Laptop as host)              |
 
 ## 🧠 System Architecture
 
