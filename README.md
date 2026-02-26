@@ -54,7 +54,7 @@ Li-ion batteries in EVs degrade rapidly under unmonitored voltage, current, and 
 
 ## 🧠 System Architecture
 
-![image alt]([https://github.com/mohamedzayn472/vsdsquadron-ultra-bms/blob/main/system_architecture.png))
+![image alt](https://github.com/mohamedzayn472/vsdsquadron-ultra-bms/blob/main/system_architecture.png))
 The architecture illustrates sensor interfacing (I2C & ADC), PWM-based thermal control, and protection logic integrated with the VSDSquadron ULTRA (THEJAS32 RV32IM @100MHz) platform.
 
 ```
