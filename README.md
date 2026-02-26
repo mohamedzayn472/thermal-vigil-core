@@ -256,7 +256,7 @@ void loop() {
 
 | #  | Component               | Qty   |
 |----|-------------------------|-------|
-|  1 | 18650 Li-ion Cells      | 2     |
+|  1 | 18650 Li-ion Cells      | 1     |
 | 2  | INA219 Current Sensor   | 2     | 
 | 3  | NTC Thermistor 10k      | 2     |
 | 4  | FSR Force Sensor        | 1     |
@@ -266,7 +266,7 @@ void loop() {
 | 8  | USB Type-C Cable        | 1     |
 | 9  | Breadboard              | 1     | 
 | 10 | Jumper Wires            | 1 set |
-| 11 | Resistors 10kΩ          | 5 pcs |
+| 11 | Resistors 10kΩ          | 4 pcs |
     
 
 > 📄 Full BOM: [`2_Hardware/Bill_of_Materials.csv`](2_Hardware/Bill_of_Materials.csv)
