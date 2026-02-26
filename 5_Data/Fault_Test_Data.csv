@@ -1,0 +1,11 @@
+scenario,temp1_C,temp2_C,force_percent,current_mA,voltage_V,power_mW,expected_alert,reason
+Normal Operation,30.0,30.5,5.0,80.0,3.24,259.2,GREEN,All parameters within safe limits
+Moderate Divergence,35.0,39.0,10.0,90.0,3.25,292.5,YELLOW,Temp difference > 3°C
+High Divergence,42.0,48.5,15.0,120.0,3.26,391.2,ORANGE,Temp difference > 5°C
+High Swell Warning,38.0,39.5,45.0,100.0,3.25,325.0,ORANGE,Swell > 40%
+Critical Swell,36.0,37.0,65.0,110.0,3.27,359.7,RED,Swell > 60%
+Overcurrent Fault,40.0,41.0,20.0,350.0,3.28,1148.0,RED,Current > 300mA
+Critical Temperature,56.5,54.0,10.0,150.0,3.30,495.0,RED,Temp > 55°C
+Combined Thermal + Current,58.0,57.5,50.0,320.0,3.31,1059.2,RED,Multiple critical thresholds exceeded
+Sensor Drift Case,30.0,37.0,5.0,85.0,3.24,275.4,ORANGE,Divergence sustained > 5°C
+Low SOH Simulation,45.0,52.0,25.0,200.0,3.26,652.0,ORANGE,High fingerprint deviation
