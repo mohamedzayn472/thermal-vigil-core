@@ -85,95 +85,169 @@ The architecture illustrates sensor interfacing (I2C & ADC), PWM-based thermal c
 
 ## 4. Firmware
 
-Bare-metal C for RV32IM — compiled with `riscv64-unknown-elf-gcc`.
+C,C++ programming compiled in Arduino IDE.
 
 ```c
-/* BMS Firmware v1.0 — VSDSquadron ULTRA (THEJAS32 @100MHz) */
-
-#include <stdint.h>
 #include <math.h>
-#include <stdio.h>
+#include <Wire.h>
+#include <Adafruit_INA219.h>
 
-/* I2C Addresses */
-#define INA1_ADDR  0x40   // Cell-1
-#define INA2_ADDR  0x41   // Cell-2
-#define LCD_ADDR   0x27
+// -------- PIN DEFINITIONS --------
+#define FSR_PIN     A0
+#define NTC1_PIN    A1
+#define NTC2_PIN    A2
+#define BUZZER_PIN  2
 
-/* INA219 Registers */
-#define INA_BUSV    0x02
-#define INA_CURRENT 0x04
+// -------- CONSTANTS --------
+#define NUM_SAMPLES       10
+#define GLITCH_THRESHOLD  4000
 
-/* Steinhart-Hart — NTC 10k @ 25°C */
-float ntc_to_celsius(uint16_t raw) {
-    float R    = 10000.0f * ((4095.0f / (float)raw) - 1.0f);
-    float logR = logf(R);
-    return (1.0f / (1.129148e-3f +
-                    2.34125e-4f  * logR +
-                    8.76741e-8f  * logR * logR * logR)) - 273.15f;
-}
+#define RED_TEMP_THRESHOLD   55.0
+#define RED_FORCE_THRESHOLD  60.0
+#define RED_CURRENT_THRESHOLD 300
 
-/* FSR Raw → Grams */
-float fsr_to_grams(uint16_t raw) {
-    if (raw == 0) return 0.0f;
-    float v = (raw / 4095.0f) * 3.3f;
-    float R = (3.3f - v) / v * 10000.0f;
-    return 1e7f / (R * R);
-}
+const float ADC_AT_3V3 = 1634.0;
 
-/* INA219 Voltage */
-float ina_voltage(uint8_t addr) {
-    uint16_t raw = i2c_read(addr, INA_BUSV);
-    return (float)((raw >> 3) * 4);  // LSB = 4mV
-}
+const float BETA    = 3977.0;
+const float R_FIXED = 10000.0;
+const float R0      = 10000.0;
+const float T0      = 298.15;
 
-/* INA219 Current */
-float ina_current(uint8_t addr) {
-    int16_t raw = (int16_t)i2c_read(addr, INA_CURRENT);
-    return (float)raw * 0.1f;
-}
+// -------- INA219 --------
+Adafruit_INA219 ina219;
 
-int main(void) {
-    /* Configure INA219: ±3.2A, 12-bit continuous */
-    i2c_write(INA1_ADDR, 0x00, 0x4127);
-    i2c_write(INA2_ADDR, 0x00, 0x4127);
+// -------- STABLE ADC FUNCTION --------
+int readStableADC(int pin) {
+  long sum = 0;
+  int valid = 0;
 
-    char buf;[1]
-
-    while (1) {
-        float v1    = ina_voltage(INA1_ADDR);
-        float v2    = ina_voltage(INA2_ADDR);
-        float curr  = ina_current(INA1_ADDR);
-        float temp  = ntc_to_celsius(adc_read(0));
-        float force = fsr_to_grams(adc_read(2));
-
-        /* LCD Row 0: Voltage + Current */
-        snprintf(buf, 17, "V%.1f/%.1f I%.2fA",
-                 v1/1000.0f, v2/1000.0f, curr/1000.0f);
-        lcd_print(0, buf);
-
-        /* LCD Row 1: Temperature + Force */
-        snprintf(buf, 17, "T:%.1fC  F:%.0fg", temp, force);
-        lcd_print(1, buf);
-
-        delay_ms(1000);
+  for (int i = 0; i < NUM_SAMPLES; i++) {
+    int val = analogRead(pin);
+    if (val < GLITCH_THRESHOLD) {
+      sum += val;
+      valid++;
     }
-    return 0;
+    delay(5);
+  }
+
+  if (valid == 0) return 0;
+  return sum / valid;
 }
-```
 
-**Build & Flash:**
+// -------- THERMISTOR FUNCTION --------
+float readTemperature(int pin) {
+  int raw = readStableADC(pin);
+  float voltage = raw * (3.3 / ADC_AT_3V3);
 
-```bash
-# Build
-riscv64-unknown-elf-gcc \
-  -march=rv32imac -mabi=ilp32 \
-  -nostdlib -Os -lm \
-  -o bms.elf 3_Firmware/src/main.c
+  if (voltage <= 0.01 || voltage >= 3.29) return 0;
 
-# Flash via OpenOCD
-openocd -f interface/ftdi/vsdsquadron.cfg \
-        -f target/thejas32.cfg \
-        -c "program bms.elf verify reset exit"
+  float r_ntc = R_FIXED * (voltage / (3.3 - voltage));
+  float tempK = 1.0 / ((1.0 / T0) + (1.0 / BETA) * log(r_ntc / R0));
+  return tempK - 273.15;
+}
+
+// -------- FSR FUNCTION --------
+float readForcePercent() {
+  int raw = readStableADC(FSR_PIN);
+  float percent = (raw / ADC_AT_3V3) * 100.0;
+
+  if (percent > 100) percent = 100;
+  if (percent < 0) percent = 0;
+
+  return percent;
+}
+
+// -------- ALERT LEVEL --------
+int getAlertLevel(float t1, float t2, float force, float current) {
+  float tMax = max(t1, t2);
+  float tDiv = abs(t1 - t2);
+
+  if (tMax >= RED_TEMP_THRESHOLD ||
+      force >= RED_FORCE_THRESHOLD ||
+      current >= RED_CURRENT_THRESHOLD)
+    return 3;
+
+  if (tMax >= 50.0 || force >= 40.0 || tDiv >= 5.0)
+    return 2;
+
+  if (force >= 20.0 || tDiv >= 3.0)
+    return 1;
+
+  return 0;
+}
+
+// -------- BUZZER --------
+void handleBuzzer(int alertLevel) {
+  static unsigned long lastBeep = 0;
+  static int beepPhase = 0;
+
+  const unsigned long BEEP_ON  = 150;
+  const unsigned long BEEP_OFF = 100;
+  const unsigned long PAUSE    = 800;
+
+  unsigned long now = millis();
+
+  if (alertLevel < 3) {
+    digitalWrite(BUZZER_PIN, LOW);
+    beepPhase = 0;
+    return;
+  }
+
+  if (beepPhase < 6) {
+    bool shouldBeOn = (beepPhase % 2 == 0);
+    unsigned long duration = shouldBeOn ? BEEP_ON : BEEP_OFF;
+
+    if (now - lastBeep >= duration) {
+      digitalWrite(BUZZER_PIN, shouldBeOn ? HIGH : LOW);
+      beepPhase++;
+      lastBeep = now;
+    }
+  } else {
+    digitalWrite(BUZZER_PIN, LOW);
+    if (now - lastBeep >= PAUSE) {
+      beepPhase = 0;
+      lastBeep = now;
+    }
+  }
+}
+
+// -------- SETUP --------
+void setup() {
+  pinMode(BUZZER_PIN, OUTPUT);
+  digitalWrite(BUZZER_PIN, LOW);
+
+  Serial.begin(115200);
+
+  Wire.begin();
+  if (!ina219.begin()) {
+    while (1);   // no Serial print here
+  }
+
+  ina219.setCalibration_16V_400mA();
+}
+// -------- LOOP --------
+void loop() {
+
+  float temp1 = readTemperature(NTC1_PIN);
+  float temp2 = readTemperature(NTC2_PIN);
+  float force = readForcePercent();
+
+  float voltage = ina219.getBusVoltage_V();
+  float current_mA = ina219.getCurrent_mA();
+  float power_mW   = ina219.getPower_mW();
+  int alert = getAlertLevel(temp1, temp2, force, current_mA);
+  handleBuzzer(alert);
+
+  // Send to dashboard
+  Serial.print(temp1, 2); Serial.print(",");
+  Serial.print(temp2, 2); Serial.print(",");
+  Serial.print(force, 2); Serial.print(",");
+  Serial.print(current_mA, 6); Serial.print(",");   // more precision
+  Serial.print(voltage, 3); Serial.print(",");
+  Serial.println(power_mW, 6);
+
+  delay(500);
+}
 ```
 
 ---
