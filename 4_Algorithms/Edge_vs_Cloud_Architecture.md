@@ -64,7 +64,7 @@ Sensors → Edge Processing → Alert Level → LED/Buzzer
                                        → HTTP JSON (every 30s) → Dashboard
 ```
 
-### Critical Alert (ORANGE / RED)
+### Critical Alert (RED)
 ```text
 Sensors → Edge Processing → Alert Level → LED/Buzzer (immediate)
                                        → MQTT Publish (immediate) → Dashboard
