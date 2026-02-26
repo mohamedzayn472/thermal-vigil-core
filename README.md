@@ -291,10 +291,8 @@ vsdsquadron-ultra-bms/
 │
 ├── 3_Firmware/
 │   ├── src/
-│   │   ├── main.c
-│   │   ├── i2c_driver.c
-│   │   ├── adc_driver.c
-│   │   └── detection_logic.c
+│   │   ├── main.ino
+│   │   
 │   ├── include/
 │   ├── drivers/
 │   └── Build_Instructions.md
