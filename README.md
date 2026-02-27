@@ -338,8 +338,7 @@ vsdsquadron-ultra-bms/
 
 ## 8. Demo Video
 
-> 🎥 [Insert YouTube / Google Drive link — max 5 mins]
-
+> 🎥 www.youtube.com/watch?v=kePYrLev7BU&feature=youtu.be
 ---
 
 ## 🔮 Future Scope
