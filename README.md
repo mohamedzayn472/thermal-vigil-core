@@ -350,18 +350,6 @@ vsdsquadron-ultra-bms/
 
 ---
 
-## ✅ Submission Checklist
-
-- [x] Structured repository (EVBIC format)
-- [x] README summary
-- [x] BOM prepared
-- [x] Pin mapping table
-- [x] Firmware code (`3_Firmware/src/main.c`)
-- [x] Minimum 3 validation test cases
-- [x] VSDSquadron ULTRA explicitly used
-- [x] Raw dataset (upload after testing)
-- [x] Demo video (upload after assembly)
-
 ---
 
 <div align="center">
