@@ -21,13 +21,19 @@
 
 | Field       | Details                                                   |
 |-------------|-----------------------------------------------------------|
-| **Name**    | F Mohamed Zayn Ismail   Palaniraj M                       |                          
+| **Name**    | F Mohamed Zayn Ismail and Palaniraj M                       |                          
 | **Board**   | VSDSquadron ULTRA (THEJAS32 RV32IM @100MHz)               |
 | **Project** | 2S Li-ion Battery Management System                       |
 | **Cost**    | ₹1,330                                                    |
 | **License** | MIT                                                       |
 
 ---
+
+## What the team demonstrated
+
+F Mohamed Zayn Ismail wrote the sensor firmware for the VSDSquadron ULTRA. The team displayed readings on an LCD, sent them to a laptop over a wired serial connection and used a buzzer for local alerts. The project placed in the Top 15 of the VSD Squadron EV Challenge 2026.
+
+The [published firmware](3_Firmware/src/main.ino) reads two thermistors, a force sensor and an INA219, controls the buzzer and outputs comma-separated readings at 115,200 baud. The LCD code from the demo is not included in this sketch. Wi-Fi and the cloud dashboard described in the architecture notes are proposed extensions.
 
 ## 1. Problem Statement
 
@@ -50,7 +56,7 @@ Li-ion batteries in EVs degrade rapidly under unmonitored voltage, current, and 
 | **Sensors Used**         | INA219 ×2, NTC Thermistor 10k ×2, FSR ×1          |
 | **Interfaces Used**      | I2C sensors , ADC (NTC + FSR), GPIO               |
 | **Edge Processing**      | Steinhart-Hart temp calc, V/I/P aggregation       |
-| **Output / Dashboard**   | UART serial monitor (Laptop as host)              |
+| **Output / Dashboard**   | Serial to laptop at 115,200 baud, LCD in demo              |
 
 ## 🧠 System Architecture
 
@@ -68,7 +74,7 @@ The architecture illustrates sensor interfacing (I2C & ADC), PWM-based thermal c
 | **Signal Conditioning** | 10kΩ voltage divider for NTC; pull-down for FSR      |
 | **Filtering Method**    | Rolling average over 5 samples (NTC noise reduction) |
 | **Detection Logic**     | Steinhart-Hart for temp; fault threshold alerts      |
-| **Output Generated**    | LCD Row 0: V1/V2/Current — Row 1: Temp/Force         |
+| **Output Generated**    | Serial readings and buzzer alerts in the published sketch         |
 
 ### 🔌 Pin Mapping
 
